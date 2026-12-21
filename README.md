@@ -25,7 +25,8 @@ confirm. The curved arrow (**R**) turns the piece. Turns on placed pieces
 apply immediately. Choose the bin (**X**) and confirm to remove. The
 top-right cross or **Escape** cancels a pending move and returns to play.
 
-Decorate the meadow or walk inside the cabin for furniture. Both share
+Cross the western bridge and turn right at the bell for a level garden beside
+the cabin. The meadow, garden and cabin share
 48 slots. The standalone player saves confirmed edits to `valley-save.json`
 on desktop or local storage in the browser. Allow two seconds for a write.
 Other hosts need to connect a persistent Sindri save backend.

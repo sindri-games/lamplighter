@@ -186,16 +186,22 @@ script Decor {
         for button in this.tools { World.set_active(button, false); }
     }
 
-    // Keep the brook, bridge approaches, workbench and door clear.
+    // Keep the brook, bridge approaches, hearth and door clear.
     fn ground(x: number, y: number, width: number) -> bool {
         let extra = (width - 1.0) * 0.5;
         if this.cabin {
-            return abs(x - 100.0) + extra <= 7.5 && y - extra >= -5.0 && y + extra <= 2.0
+            return abs(x - 100.0) + extra <= 7.5 && y - extra >= -5.0 && y + extra <= 3.5
+                && (y + extra <= 2.5 || abs(x - 100.0) >= 3.0 + extra)
                 && (abs(x - 100.0) > 1.5 + extra || y - extra > -4.0);
         }
         if x - extra < -12.0 || x + extra > 23.0 || y - extra < -6.0 { return false; }
         if y + extra <= -1.0 {
             return y + extra < -1.5 || (abs(x + 9.0) > 1.0 + extra && abs(x - 20.0) > 1.0 + extra);
+        }
+        // The lawn widens beside the cottage. Check the entire footprint
+        // against both the porch and the raised stone rim.
+        if x - extra >= -7.5 && x + extra <= 1.5 && y - extra >= 3.5 && y + extra <= 8.5 {
+            return y + extra <= 6.5 || x - extra >= -4.0;
         }
         return y == 4.0 && extra == 0.0 && abs(x + 9.0) > 1.0 && abs(x - 20.0) > 1.0
             && abs(x - 3.5) > 1.0;
