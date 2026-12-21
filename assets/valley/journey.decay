@@ -1,6 +1,8 @@
 // Checkpoints 0 arrival, 1 search, 2 expedition, 3 road, 4 home.
 // Older decoration saves already own the restored valley.
 state Arrival {
+    var outdoors: bool = true;
+    var can_act: bool = false;
     var intro: bool = false;
     var woods: bool = false;
     var rebuilt: bool = true;
@@ -9,6 +11,10 @@ state Arrival {
 }
 
 script Journey {
+    var hand: Entity = null;
+    var sword: Entity = null;
+    var sweep: Entity = null;
+    var swing: number = 0.0;
     var keeper: Entity = null;
     var rowan: Entity = null;
     var panel: Entity = null;
@@ -24,6 +30,10 @@ script Journey {
     var greeting: number = 0.0;
 
     fn start() {
+        this.hand = World.find("interact");
+        this.sword = World.find("attack");
+        this.sweep = World.find("sweep");
+        World.set_active(this.sweep, false);
         this.keeper = World.find("keeper");
         this.rowan = World.find("rowan");
         this.panel = World.find("journal");
@@ -59,7 +69,11 @@ script Journey {
         for name in ["trail-450", "trail-451", "trail-452", "willow-turn", "willow-steps"] {
             World.set_active(World.find(name), cleared);
         }
-        for weed in World.with_tag("bramble") { World.set_active(weed, !cleared); }
+        for weed in World.with_tag("bramble") {
+            let key = cut_key(weed);
+            if this.stage == 0.0 && Save.flag(key, false) { Save.set_flag(key, false); }
+            World.set_active(weed, !cleared && !Save.flag(key, false));
+        }
         World.set_active(World.find("ruin"), !Arrival.rebuilt);
         World.set_active(World.find("cottage-38"), Arrival.rebuilt);
         World.set_active(World.find("cabin-smoke"), Arrival.rebuilt);
@@ -109,11 +123,68 @@ script Journey {
         Ui.set_text(this.detail, line);
     }
 
+    // Project the pointer onto the upright sprite, rather than its ground
+    // tile. The camera looks down 40 degrees and the sprite faces it.
+    fn tapped(body: Entity) -> bool {
+        if !Pointer.just_pressed("Left") || Pointer.over_ui { return false; }
+        let o = Pointer.ray_origin;
+        let d = Pointer.ray_direction;
+        let base = body.transform.position;
+        let size = body.transform.scale;
+        let depth = 0.766 * d.y - 0.643 * d.z;
+        if depth <= 0.0001 { return false; }
+        let t = (0.766 * (base.y - o.y) - 0.643 * (base.z - o.z)) / depth;
+        let x = o.x + t * d.x - base.x;
+        let up = (o.z + t * d.z - base.z) / 0.766;
+        return t > 0.0 && abs(x) <= size.x * 0.51 && up >= -0.35 && up <= size.y;
+    }
+
+    fn offer(title: String, line: String) {
+        Arrival.can_act = true;
+        show(title, line);
+    }
+
+    // Keep cleared plants independent of entity order across saved games.
+    fn cut_key(weed: Entity) -> String {
+        let at = weed.transform.position;
+        return "bellwater.cut." + floor(at.x * 100.0) + "." + floor(at.y * 100.0);
+    }
+
+    fn swing_lantern(dt: number, p: Vec3) {
+        let allowed = !Decorating.active && !Arrival.intro && !Arrival.working && Arrival.outdoors;
+        if !allowed { this.swing = 0.0; }
+        if allowed && this.swing <= 0.0 && (Input.Keyboard.just_pressed("Space") || Ui.is_pressed(this.sword)) {
+            this.swing = 0.48;
+            Audio.play("audio/step.wav", 0.24);
+        }
+        World.set_active(this.sweep, this.swing > 0.0);
+        if this.swing <= 0.0 { return; }
+        this.sweep.transform.position = Vec3(p.x, p.y, 0.18);
+        this.sweep.sprite.shader_params.x = 1.0 - this.swing / 0.48;
+        if this.swing > 0.32 && this.swing - dt <= 0.32 {
+            var hit = false;
+            for weed in World.with_tag("bramble") {
+                let at = weed.transform.position;
+                if Vec2(at.x - p.x, at.y - p.y).length <= 2.0 {
+                    Save.set_flag(cut_key(weed), true);
+                    World.set_active(weed, false);
+                    hit = true;
+                }
+            }
+            if hit { Audio.play("audio/gather.wav", 0.5); }
+        }
+        this.swing -= dt;
+    }
+
     fn update(dt: number) {
-        let act = !Decorating.active && (Input.Keyboard.just_pressed("Enter") || Ui.is_pressed(this.panel));
+        Arrival.can_act = false;
         let p = this.keeper.transform.position;
+        Arrival.outdoors = p.x < 50.0;
+        swing_lantern(dt, p);
+        let act = !Decorating.active && (Input.Keyboard.just_pressed("Enter")
+            || Ui.is_pressed(this.panel) || Ui.is_pressed(this.hand));
         let at_bridge = abs(p.x + 9.0) < 2.3;
-        let ruins = at_bridge && p.y > 4.0;
+        let ruins = abs(p.x + 8.3) < 3.8 && p.y > 3.7;
         let ready = this.met && this.stone && this.timber;
         this.age += dt;
         this.greeting -= dt;
@@ -148,8 +219,8 @@ script Journey {
             let near = abs(p.y - 1.0) < 2.0;
             if near && abs(p.x + 58.6) < 1.95 {
                 if !this.met {
-                    show("Rowan  ·  Carpenter", "Enter or tap to introduce yourself");
-                    if act {
+                    offer("Rowan  ·  Carpenter", "Enter or tap to introduce yourself");
+                    if act || tapped(this.rowan) {
                         this.met = true;
                         Save.set_flag("bellwater.rowan", true);
                         Audio.play("audio/found.wav", 0.5);
@@ -162,23 +233,23 @@ script Journey {
                     show("Rowan", "I'll help! Timber left, stone right.");
                 }
             } else if near && abs(p.x + 65.0) < 2.0 && !this.timber {
-                show("Fallen cedar", "Enter or tap to gather timber");
-                if act {
+                offer("Fallen cedar", "Enter or tap to gather timber");
+                if act || tapped(World.find("timber")) {
                     this.timber = true;
                     Save.set_flag("bellwater.timber", true);
                     Audio.play("audio/gather.wav", 0.6);
                     refresh();
                 }
             } else if near && abs(p.x + 55.0) < 2.0 && !this.stone {
-                show("Loose slate", "Enter or tap to gather stone");
-                if act {
+                offer("Loose slate", "Enter or tap to gather stone");
+                if act || tapped(World.find("slate-cache")) {
                     this.stone = true;
                     Save.set_flag("bellwater.stone", true);
                     Audio.play("audio/gather.wav", 0.6);
                     refresh();
                 }
             } else if p.y <= -3.65 {
-                show("South pass", "Enter or tap to return to Bellwater");
+                offer("South pass", "Enter or tap to return to Bellwater");
                 if act { travel(false); }
             } else if Arrival.rebuilt {
                 show("Alder Wood", "Walk south to return to Bellwater");
@@ -193,8 +264,8 @@ script Journey {
             }
         } else if this.stage == 1.0 {
             if ruins {
-                show("A cracked hearth", "Enter or tap to search the rubble");
-                if act {
+                offer("A cracked hearth", "Tap the rubble or use the hand / Enter");
+                if act || tapped(World.find("ruin")) {
                     advance();
                     this.greeting = 3.5;
                 }
@@ -203,12 +274,12 @@ script Journey {
             }
         } else if this.stage == 2.0 {
             if ready && at_bridge && p.y > -2.3 && p.y < 0.1 {
-                show("Lay the slate path", "Enter or tap to clear the brambles");
+                offer("Lay the slate path", "Enter or tap to clear the brambles");
                 if act { advance(); }
             } else if ready {
                 show("A way home", "Take slate to the west bridge's south end");
             } else if at_bridge && p.y < -5.0 {
-                show("Beyond Bellwater", "Enter or tap to travel to Alder Wood");
+                offer("Beyond Bellwater", "Enter or tap to travel to Alder Wood");
                 if act { travel(true); }
             } else if this.greeting > 0.0 {
                 show("A note in the ashes", "Rowan, carpenter. South in Alder Wood.");
@@ -217,14 +288,14 @@ script Journey {
             }
         } else if this.stage == 3.0 {
             if ruins {
-                show("Raise the cabin", "Enter or tap to rebuild with Rowan");
-                if act {
+                offer("Raise the cabin", "Tap the ruins or use the hand / Enter");
+                if act || tapped(World.find("ruin")) {
                     Arrival.working = true;
                     Animation.play(this.rowan, "work");
                 }
             } else { show("The path is clear", "Cross the bridge and meet Rowan"); }
         } else if at_bridge && p.y < -5.0 {
-            show("South pass", "Enter or tap to visit Alder Wood");
+            offer("South pass", "Enter or tap to visit Alder Wood");
             if act { travel(true); }
         } else if this.greeting > 0.0 {
             show("Welcome home, Wick", "Walk inside or use the hammer to decorate");

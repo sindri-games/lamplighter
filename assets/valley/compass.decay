@@ -3,15 +3,15 @@
 script Compass {
     var ring: Entity = null;
     var star: Entity = null;
-    var clock: Entity = null;
-    var moon: Entity = null;
+    var hand: Entity = null;
+    var sword: Entity = null;
     var touched: bool = false;
 
     fn start() {
         this.ring = World.find("compass-ring");
         this.star = World.find("compass-star");
-        this.clock = World.find("advance-time");
-        this.moon = World.find("moon-face");
+        this.hand = World.find("interact");
+        this.sword = World.find("attack");
     }
 
     fn update(dt: number) {
@@ -19,8 +19,8 @@ script Compass {
         let visible = !Arrival.intro && !Arrival.working && !Decorating.active && (this.touched || Viewport.aspect < 1.0);
         World.set_active(this.ring, visible);
         World.set_active(this.star, visible);
-        World.set_active(this.clock, visible);
-        World.set_active(this.moon, visible);
+        World.set_active(this.hand, visible && Arrival.outdoors);
+        World.set_active(this.sword, visible && Arrival.outdoors);
         if !visible { return; }
 
         let unit = min(1.0, Viewport.aspect);
@@ -42,15 +42,18 @@ script Compass {
         this.ring.ui_image.tint = Color(1.0, 1.0, 1.0, alpha);
         this.star.ui_image.tint = Color(1.0, 1.0, 1.0, alpha + 0.04);
 
-        let inset = Vec3(-0.34 * unit, 0.44 * unit, 0.0);
-        var diameter = 0.40 * unit;
-        if Ui.is_held(this.clock) { diameter = 0.36 * unit; }
-        this.clock.transform.position = inset;
-        this.moon.transform.position = inset;
-        this.clock.transform.scale = Vec3(diameter, diameter, 1.0);
-        this.moon.transform.scale = Vec3(diameter, diameter, 1.0);
-        let day = HollowTime.daylight;
-        this.clock.ui_image.tint = Color(1.0, 1.0, 1.0, 0.90 * day);
-        this.moon.ui_image.tint = Color(1.0, 1.0, 1.0, 0.90 * (1.0 - day));
+        // Keep both buttons on the right half even on a portrait phone.
+        this.hand.transform.position = Vec3(-0.32 * unit, 0.47 * unit, 0.0);
+        this.sword.transform.position = Vec3(-0.75 * unit, 0.31 * unit, 0.0);
+        var hand_size = 0.44 * unit;
+        var sword_size = 0.36 * unit;
+        if Ui.is_held(this.hand) { hand_size *= 0.89; }
+        if Ui.is_held(this.sword) { sword_size *= 0.89; }
+        this.hand.transform.scale = Vec3(hand_size, hand_size, 1.0);
+        this.sword.transform.scale = Vec3(sword_size, sword_size, 1.0);
+        var strength = 0.46;
+        if Arrival.can_act { strength = 1.0; }
+        this.hand.ui_image.tint = Color(1.0, 1.0, 1.0, strength);
+        this.sword.ui_image.tint = Color(1.0, 1.0, 1.0, 0.92);
     }
 }

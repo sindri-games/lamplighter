@@ -5,8 +5,11 @@ and Enter or tap a menu choice. **Continue** resumes the last saved
 checkpoint. Existing decoration saves open on the restored valley.
 Starting over requires confirmation.
 
-Cross the western bridge and search the ruined hearth. Walk south past
-the same bridge to leave for Alder Wood. Use Enter or tap the prompt
+Cross the western bridge and tap the rubble when Wick is close.
+The hand lights up when an action is available. Tap it or press **Enter**
+to act. The sword or **Space** swings Wick’s lantern to cut nearby brambles.
+
+Walk south past the same bridge to leave for Alder Wood. Use Enter or tap the prompt
 to talk to Rowan, collect timber and slate, and return through the south pass.
 Lay the path at the bridge, then meet Rowan at the ruins to rebuild the cabin
 and unlock decoration.
