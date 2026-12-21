@@ -1,4 +1,4 @@
-"""Run with python3 games/lamplighter/valley/test_valley.py."""
+"""Run with python3 valley/test_valley.py."""
 
 import json
 import unittest

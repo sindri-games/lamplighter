@@ -140,5 +140,5 @@ if __name__ == "__main__":
         parser.error(f"{type(error).__name__}: {error}" if not isinstance(error, ValueError) else str(error))
     if result != original:
         if args.check:
-            parser.error("stale routes, run python3 games/lamplighter/valley/build.py")
+            parser.error("stale routes, run python3 valley/build.py")
         SCENE.write_text(result)

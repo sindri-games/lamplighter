@@ -1,10 +1,11 @@
 [package]
 name = "lamplighter"
 description = "The survival game, and the harness that plays it"
-version.workspace = true
-edition.workspace = true
-rust-version.workspace = true
-license.workspace = true
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/sindri-games/lamplighter"
 publish = false
 
 # No game code. The game is its scenes and its Decay, a project rather than a
@@ -13,19 +14,47 @@ publish = false
 [lib]
 path = "src/lib.rs"
 
+# The engine at the commit in .sindri-engine. Change both together:
+# python3 tools/pin_engine.py <commit>
 [dependencies]
-sindri-core = { path = "../../crates/sindri-core" }
-sindri-platform = { path = "../../crates/sindri-platform", default-features = false }
-sindri-runtime = { path = "../../crates/sindri-runtime" }
-sindri-scene = { path = "../../crates/sindri-scene" }
+sindri-core = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080" }
+sindri-platform = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080", default-features = false }
+sindri-runtime = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080" }
+sindri-scene = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080" }
 
 [dev-dependencies]
-sindri-assets = { path = "../../crates/sindri-assets" }
+sindri-assets = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080" }
 # What a test hears the scripts ask to play.
-sindri-decay = { path = "../../crates/sindri-decay" }
-sindri-render = { path = "../../crates/sindri-render" }
-serde_json.workspace = true
+sindri-decay = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080" }
+sindri-render = { git = "https://github.com/vardirhq/sindri-engine", rev = "0dfee8dbd0165a58babf9c5b10c217c531f7f080" }
+serde_json = "1"
 tempfile = "3"
 
-[lints]
-workspace = true
+[workspace]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+
+# As in the engine: tests simulate many frames, so dependencies are optimised.
+[profile.test.package."*"]
+opt-level = 2
+debug = false
+
+[profile.test]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.dev]
+debug = "line-tables-only"

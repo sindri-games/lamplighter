@@ -175,7 +175,7 @@ def build(check=False):
     changed = [path for path, data in outputs.items() if stale(path, data)]
     if changed and check:
         names = ", ".join(path.relative_to(ASSETS).as_posix() for path in changed)
-        raise ValueError(f"stale {names}, run python3 games/lamplighter/valley/catalog.py")
+        raise ValueError(f"stale {names}, run python3 valley/catalog.py")
     for path in changed:
         path.write_text(outputs[path])
 

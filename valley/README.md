@@ -13,23 +13,23 @@ repository root.
 
 ## Verify a change
 
-CI runs the first three commands, and the game tests, on every pull request
-that touches Lamplighter. Run them before pushing.
+CI runs all of these on every push and pull request. Run them before pushing.
 
 ```sh
-python3 games/lamplighter/valley/test_valley.py      # the generators' own tests
-python3 games/lamplighter/valley/build.py --check    # trails match routes.json
-python3 games/lamplighter/valley/catalog.py --check  # decor matches catalog.json
-python3 games/lamplighter/valley/terrain.py --check  # stone models and falls
-cargo run -q -p sindri-cli -- project check games/lamplighter
-cargo test -p lamplighter --test bellwater --test decor
+python3 valley/test_valley.py      # the generators' own tests
+python3 valley/build.py --check    # trails match routes.json
+python3 valley/catalog.py --check  # decor matches catalog.json
+python3 valley/terrain.py --check  # stone models and falls
+cargo test --test bellwater --test decor
+$SINDRI project check .
 ```
 
-`sindri project check` validates the scene, prefabs and every Decay script
+`$SINDRI` is the engine's command-line tool at the pinned commit; the
+[README](../README.md#development) shows how to get it. `sindri project check` validates the scene, prefabs and every Decay script
 against the engine. To try the result, play it headless with scripted input:
 
 ```sh
-cargo run -q -p sindri-cli -- play run games/lamplighter \
+$SINDRI play run . \
   --steps "wait:0.5 hold:D wait:2 release:D expect:keeper.x>3" --track keeper
 ```
 
@@ -55,7 +55,7 @@ Never edit those by hand: the next run replaces them and CI rejects the drift.
 
 ## Reshape the cliffs and falls
 
-Edit `terrain.json`, then run `python3 games/lamplighter/valley/terrain.py`.
+Edit `terrain.json`, then run `python3 valley/terrain.py`.
 The models sit on the voxel terrain. These edits leave the walkable bounds,
 bridge crossings and light trail destinations in place.
 
@@ -82,7 +82,7 @@ array in `routes.json`, after the existing falls entry:
 ```
 
 ```sh
-python3 games/lamplighter/valley/build.py
+python3 valley/build.py
 ```
 
 - Give each lamp a unique lowercase `id`. Digits and hyphens are allowed.
@@ -130,7 +130,7 @@ second garden flower:
 ```
 
 ```sh
-python3 games/lamplighter/valley/catalog.py
+python3 valley/catalog.py
 ```
 
 Required fields:

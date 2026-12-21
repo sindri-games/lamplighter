@@ -4,7 +4,7 @@ The playable opening is Bellwater Hollow in `assets/valley.scene`.
 Start with the [valley expansion guide](valley/README.md) to add a light
 trail, reshape the falls or add a decoration. It includes coordinates, copyable examples and the
 commands that verify a change.
-The [game plan](../../docs/lamplighter-plan.md) covers controls and the
+The [game plan](docs/plan.md) covers controls and the
 earlier survival scenes.
 
 ## Make Bellwater your own
@@ -31,3 +31,44 @@ on desktop or local storage in the browser. Allow two seconds for a write.
 Other hosts need to connect a persistent Sindri save backend.
 
 See [Add a decoration](valley/README.md#add-a-decoration) to add new pieces.
+
+## Development
+
+Lamplighter is a [Sindri](https://github.com/vardirhq/sindri-engine) project:
+the game is `assets/` (its scenes, prefabs and Decay), `valley/` holds the
+generators that write Bellwater's trails, decor and stone, and `src/` with
+`tests/` is a headless harness that plays it. It builds against the engine
+commit in `.sindri-engine`; `python3 tools/pin_engine.py <commit>` moves the
+pin. [docs/plan.md](docs/plan.md) is the design and the order of work.
+
+```sh
+cargo test                       # plays the game headlessly against the pinned engine
+python3 valley/test_valley.py    # and the generator checks in valley/README.md
+```
+
+For the project checks, use the engine's tools at the same commit:
+
+```sh
+git clone https://github.com/vardirhq/sindri-engine ../sindri-engine
+git -C ../sindri-engine checkout "$(cat .sindri-engine)"
+SINDRI="cargo run -q --manifest-path ../sindri-engine/Cargo.toml -p sindri-cli --"
+cargo run -q --manifest-path ../sindri-engine/Cargo.toml -p decay-lsp -- --check .
+$SINDRI project check .
+$SINDRI play run . --steps "wait:0.5 hold:D wait:2 release:D expect:keeper.x>3" --track keeper
+```
+
+To open it in the editor, run `cargo editor` in the engine checkout and open
+this folder.
+
+CI runs all of these on every push and pull request and deploys `main` to
+Pages at <https://sindri-games.github.io/lamplighter/>. A nightly run checks
+the game against the engine's `main`, so a breaking engine change shows up
+within a day.
+
+The engine keeps a frozen copy of this project's assets at
+`fixtures/lamplighter` for its editor and mobile tests. That copy is not the
+game: change the game here.
+
+The game's history before it moved here is in
+[vardirhq/sindri-engine](https://github.com/vardirhq/sindri-engine) under
+`games/lamplighter`; this repository carries those commits.
