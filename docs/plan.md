@@ -45,12 +45,13 @@ south over the middle of the doormat to leave. The clock, bell and lamps
 keep their state for the rest of the session.
 
 On a touchscreen, drag anywhere on the left half to steer. The compass
-follows your thumb. Tap the sun or moon on the right to advance three
-hours, even while walking. In landscape, touch the screen once to
+follows your thumb. Tap the hand to perform the highlighted action
+or tap the nearby rubble, Rowan, timber or slate directly. Tap the sword
+or press **Space** to clear nearby brambles, even while walking. In landscape, touch the screen once to
 reveal the controls.
 
 The valley starts at 15:00. A full day lasts four real minutes. Press **T**
-to advance three hours per tap. From the start, tap once for sunset,
+to advance three hours per press. From the start, press once for sunset,
 twice for night and five times for dawn. The Environment entity exposes
 `start_hour` and `day_seconds` on its ValleySky script.
 

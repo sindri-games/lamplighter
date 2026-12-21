@@ -100,7 +100,7 @@ fn the_cottage_lights_up_after_sunset_and_goes_dark_after_sunrise() {
 }
 
 #[test]
-fn steer_and_advance_time_with_two_thumbs() {
+fn steer_and_sweep_with_two_thumbs() {
     fn frame(run: &mut ProjectRun) {
         let notes = run.step(1.0 / 60.0).expect("update").notes();
         assert!(notes.is_empty(), "{notes:?}");
@@ -120,27 +120,23 @@ fn steer_and_advance_time_with_two_thumbs() {
         run.input
             .apply(InputEvent::TouchMoved { id: 1, x: 180.0, y });
         frame(&mut run);
-        for id in [2, 3] {
-            let before = run.position(keeper)[0];
-            run.input.apply(InputEvent::TouchStarted {
-                id,
-                x: width - 66.0,
-                y: height - 86.0,
-            });
-            frame(&mut run);
-            run.input.apply(InputEvent::TouchEnded { id });
-            frame(&mut run);
-            assert!(
-                run.position(keeper)[0] > before,
-                "steering at width {width}"
-            );
-        }
+        let before = run.position(keeper)[0];
+        let [x, y] = run.on_screen(run.entity("attack").unwrap()).unwrap();
+        run.input.apply(InputEvent::TouchStarted { id: 2, x, y });
+        frame(&mut run);
+        run.input.apply(InputEvent::TouchEnded { id: 2 });
+        frame(&mut run);
+        assert!(run.world.is_active(run.entity("sweep").unwrap()));
+        assert!(
+            run.position(keeper)[0] > before,
+            "steering at width {width}"
+        );
         run.input.apply(InputEvent::TouchEnded { id: 1 });
         frame(&mut run);
         let light = &run.world.get(hearth).unwrap().components["sindri.light"];
         assert!(
-            light["intensity"].as_f64().unwrap() > 4.0,
-            "night at width {width}"
+            light["intensity"].as_f64().unwrap() < 0.01,
+            "daylight at width {width}"
         );
         let [stop_x, stop_y] = run.position(keeper);
         frame(&mut run);

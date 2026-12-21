@@ -149,3 +149,64 @@ fn legacy_decor_survives_continue_and_requires_confirmation_to_replace() {
     assert_eq!(run.session.saves().text("home.v1.7", ""), "");
     assert!(run.tagged("home-piece").is_empty());
 }
+
+#[test]
+fn search_the_hearth_by_touch() {
+    for (size, target) in [
+        ([390.0, 844.0], Some([235.0, 300.0])),
+        ([900.0, 506.0], Some([490.0, 190.0])),
+        ([390.0, 844.0], None),
+    ] {
+        let mut run = ProjectRun::open(&project(), size).unwrap();
+        step(&mut run);
+        confirm(&mut run);
+        confirm(&mut run);
+        hold(&mut run, Key::W, 87);
+        for _ in 0..40 {
+            step(&mut run);
+        }
+        run.present().unwrap();
+        stage(&run, 1.0);
+        let [x, y] = target.unwrap_or_else(|| {
+            let (hand, _) = run
+                .world
+                .entities()
+                .find(|(_, e)| e.name.as_deref() == Some("interact"))
+                .unwrap();
+            run.on_screen(hand).unwrap()
+        });
+        run.input.apply(InputEvent::TouchStarted { id: 2, x, y });
+        step(&mut run);
+        run.input.apply(InputEvent::TouchEnded { id: 2 });
+        step(&mut run);
+        stage(&run, 2.0);
+    }
+}
+
+#[test]
+fn sweep_clears_only_nearby_bramble_and_persists() {
+    fn remaining(run: &ProjectRun) -> usize {
+        run.tagged("bramble")
+            .into_iter()
+            .filter(|&id| run.world.is_active(id))
+            .count()
+    }
+    let mut run = ProjectRun::open(&project(), [390.0, 844.0]).unwrap();
+    step(&mut run);
+    confirm(&mut run);
+    confirm(&mut run);
+    let before = remaining(&run);
+    hold(&mut run, Key::Space, 32);
+    let after = remaining(&run);
+    assert!((1..before).contains(&after), "{before} -> {after}");
+    let mut run = reload(&run);
+    confirm(&mut run);
+    assert_eq!(remaining(&run), after);
+    let mut run = reload(&run);
+    hold(&mut run, Key::ArrowDown, 1);
+    confirm(&mut run);
+    hold(&mut run, Key::ArrowDown, 1);
+    confirm(&mut run);
+    stage(&run, 0.0);
+    assert_eq!(remaining(&run), before);
+}
