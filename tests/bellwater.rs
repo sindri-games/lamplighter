@@ -1,4 +1,4 @@
-//! Exercise the actual entry scene, including flight, landing and the bridge.
+//! Exercise the restored valley directly, including flight, landing and the bridge.
 
 use lamplighter::project;
 use sindri_platform::{InputEvent, Key};
@@ -18,7 +18,8 @@ fn walk(run: &mut ProjectRun, key: Key, frames: usize) {
 
 #[test]
 fn lantern_draws_the_moth_and_crosses_the_brook() {
-    let mut run = ProjectRun::open(&project(), [1280.0, 720.0]).expect("open valley");
+    let mut run =
+        ProjectRun::open_scene(&project(), "valley.scene", [1280.0, 720.0]).expect("open valley");
     let keeper = run.entity("keeper").expect("new lamplighter");
     let moth = run.entity("silkmoth").expect("silkmoth");
     assert!(run.entity("wick").is_none());
@@ -47,7 +48,8 @@ fn lantern_draws_the_moth_and_crosses_the_brook() {
 
 #[test]
 fn turning_changes_the_walk_and_keeps_the_facing_at_rest() {
-    let mut run = ProjectRun::open(&project(), [960.0, 540.0]).expect("open valley");
+    let mut run =
+        ProjectRun::open_scene(&project(), "valley.scene", [960.0, 540.0]).expect("open valley");
     let keeper = run.entity("keeper").expect("keeper");
     for (key, view, mirrored) in [
         (Key::W, "north", false),
@@ -74,7 +76,8 @@ fn turning_changes_the_walk_and_keeps_the_facing_at_rest() {
 
 #[test]
 fn the_cottage_lights_up_after_sunset_and_goes_dark_after_sunrise() {
-    let mut run = ProjectRun::open(&project(), [960.0, 540.0]).expect("open valley");
+    let mut run =
+        ProjectRun::open_scene(&project(), "valley.scene", [960.0, 540.0]).expect("open valley");
     let intensity = |run: &ProjectRun, name: &str| {
         let id = run.entity(name).expect("valley light");
         run.world.get(id).expect("light").components["sindri.light"]["intensity"]
@@ -105,7 +108,8 @@ fn steer_and_advance_time_with_two_thumbs() {
     }
 
     for [width, height] in [[390.0, 844.0], [844.0, 390.0]] {
-        let mut run = ProjectRun::open(&project(), [width, height]).expect("open valley");
+        let mut run = ProjectRun::open_scene(&project(), "valley.scene", [width, height])
+            .expect("open valley");
         let keeper = run.entity("keeper").expect("keeper");
         let hearth = run.entity("hearth").expect("hearth");
         frame(&mut run);
@@ -150,7 +154,8 @@ fn steer_and_advance_time_with_two_thumbs() {
 
 #[test]
 fn cabin_window_lights_the_way_home_at_night() {
-    let mut run = ProjectRun::open(&project(), [960.0, 540.0]).expect("open valley");
+    let mut run =
+        ProjectRun::open_scene(&project(), "valley.scene", [960.0, 540.0]).expect("open valley");
     let keeper = run.entity("keeper").expect("keeper");
     let lamp = run.entity("waylamp-0").expect("bridge lamp");
     let brightness = |run: &ProjectRun| {
@@ -187,7 +192,8 @@ fn cabin_window_lights_the_way_home_at_night() {
 
 #[test]
 fn eastern_bridge_reaches_the_star_and_the_moth_tracks_turns() {
-    let mut run = ProjectRun::open(&project(), [960.0, 540.0]).expect("open valley");
+    let mut run =
+        ProjectRun::open_scene(&project(), "valley.scene", [960.0, 540.0]).expect("open valley");
     let keeper = run.entity("keeper").expect("keeper");
     let moth = run.entity("silkmoth").expect("moth");
     let star = run.entity("willow-star").expect("shrine");
@@ -207,7 +213,8 @@ fn eastern_bridge_reaches_the_star_and_the_moth_tracks_turns() {
 
 #[test]
 fn stride_settles_without_sliding_on_release() {
-    let mut run = ProjectRun::open(&project(), [960.0, 540.0]).expect("open valley");
+    let mut run =
+        ProjectRun::open_scene(&project(), "valley.scene", [960.0, 540.0]).expect("open valley");
     let keeper = run.entity("keeper").expect("keeper");
     let height = |run: &ProjectRun| {
         run.world
@@ -245,7 +252,8 @@ fn stride_settles_without_sliding_on_release() {
 
 #[test]
 fn shrine_guides_the_keeper_to_the_falls_then_retires_the_trail() {
-    let mut run = ProjectRun::open(&project(), [960.0, 540.0]).expect("open valley");
+    let mut run =
+        ProjectRun::open_scene(&project(), "valley.scene", [960.0, 540.0]).expect("open valley");
     let lamp = run.entity("route-falls").expect("falls lamp");
     let guide = run.entity("route-falls-spark-0").expect("first guide");
     let intensity = |run: &ProjectRun| {

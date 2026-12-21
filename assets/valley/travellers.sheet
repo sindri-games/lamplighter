@@ -2,8 +2,8 @@
   "format_version": 1,
   "anchor": "bottom",
   "grid": {
-    "columns": 2,
+    "columns": 3,
     "rows": 2,
-    "names": ["rest", "stride", "folded", "open"]
+    "names": ["folded", "unfurl", "level", "lift", "spread", "open"]
   }
 }

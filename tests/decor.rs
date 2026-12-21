@@ -33,7 +33,7 @@ fn press(run: &mut ProjectRun, key: Key) {
 #[test]
 fn decorate_by_touch_then_move_cancel_and_remove_after_reload() {
     let size = [390.0, 844.0];
-    let mut run = ProjectRun::open(&project(), size).unwrap();
+    let mut run = ProjectRun::open_scene(&project(), "valley.scene", size).unwrap();
     frame(&mut run);
     frame(&mut run);
     button(&mut run, "build-hammer");
@@ -48,7 +48,7 @@ fn decorate_by_touch_then_move_cancel_and_remove_after_reload() {
     let x = run.session.saves().number("home.v1.0.x", 0.0);
     assert!(x < -3.0, "moved left via touch to {x}");
     let saved = run.session.saves().to_document();
-    let mut run = ProjectRun::open(&project(), size).unwrap();
+    let mut run = ProjectRun::open_scene(&project(), "valley.scene", size).unwrap();
     run.session
         .keep_saves_in(Box::new(MemorySaves::holding(saved)));
     frame(&mut run);
@@ -71,7 +71,7 @@ fn decorate_by_touch_then_move_cancel_and_remove_after_reload() {
 
 #[test]
 fn bank_rejects_building_and_cabin_accepts_furniture() {
-    let mut run = ProjectRun::open(&project(), [844.0, 390.0]).unwrap();
+    let mut run = ProjectRun::open_scene(&project(), "valley.scene", [844.0, 390.0]).unwrap();
     frame(&mut run);
     press(&mut run, Key::B);
     for _ in 0..3 {
@@ -110,7 +110,7 @@ fn a_full_layout_loads_and_can_still_be_edited() {
             SaveValue::Number(f64::from(i / 12 - 6)),
         );
     }
-    let mut run = ProjectRun::open(&project(), [844.0, 390.0]).unwrap();
+    let mut run = ProjectRun::open_scene(&project(), "valley.scene", [844.0, 390.0]).unwrap();
     run.session
         .keep_saves_in(Box::new(MemorySaves::holding(saved.to_document())));
     frame(&mut run);
@@ -125,7 +125,7 @@ fn a_full_layout_loads_and_can_still_be_edited() {
 
 #[test]
 fn a_tree_blocks_the_walk_but_can_be_removed_from_the_path() {
-    let mut run = ProjectRun::open(&project(), [844.0, 390.0]).unwrap();
+    let mut run = ProjectRun::open_scene(&project(), "valley.scene", [844.0, 390.0]).unwrap();
     frame(&mut run);
     let keeper = run.entity("keeper").unwrap();
     for key in [Key::B, Key::E, Key::Enter, Key::B] {
@@ -148,7 +148,7 @@ fn a_tree_blocks_the_walk_but_can_be_removed_from_the_path() {
 #[test]
 fn spring_keeps_its_water_when_rotated_and_reloaded() {
     let size = [844.0, 390.0];
-    let mut run = ProjectRun::open(&project(), size).unwrap();
+    let mut run = ProjectRun::open_scene(&project(), "valley.scene", size).unwrap();
     frame(&mut run);
     let natural = run.tagged("brook").len();
     for key in [Key::B, Key::Q, Key::R, Key::Enter, Key::B] {
@@ -157,7 +157,7 @@ fn spring_keeps_its_water_when_rotated_and_reloaded() {
     assert_eq!(run.session.saves().text("home.v1.0", ""), "spring");
     assert_eq!(run.tagged("brook").len(), natural + 2);
     let saved = run.session.saves().to_document();
-    let mut run = ProjectRun::open(&project(), size).unwrap();
+    let mut run = ProjectRun::open_scene(&project(), "valley.scene", size).unwrap();
     run.session
         .keep_saves_in(Box::new(MemorySaves::holding(saved)));
     frame(&mut run);
@@ -172,7 +172,7 @@ fn spring_keeps_its_water_when_rotated_and_reloaded() {
 
 #[test]
 fn garden_fits_large_pieces_beside_the_cabin_and_keeps_the_door_clear() {
-    let mut run = ProjectRun::open(&project(), [844.0, 390.0]).unwrap();
+    let mut run = ProjectRun::open_scene(&project(), "valley.scene", [844.0, 390.0]).unwrap();
     frame(&mut run);
     for (key, frames) in [(Key::A, 67), (Key::W, 102)] {
         run.key(key, true);

@@ -1,6 +1,16 @@
 # Lamplighter
 
-The playable opening is Bellwater Hollow in `assets/valley.scene`.
+Choose **New Game** to follow Wick into Bellwater Hollow. Use the arrows
+and Enter or tap a menu choice. **Continue** resumes the last saved
+checkpoint. Existing decoration saves open on the restored valley.
+Starting over requires confirmation.
+
+Cross the western bridge and search the ruined hearth. Walk south past
+the same bridge to leave for Alder Wood. Use Enter or tap the prompt
+to talk to Rowan, collect timber and slate, and return through the south pass.
+Lay the path at the bridge, then meet Rowan at the ruins to rebuild the cabin
+and unlock decoration.
+
 Start with the [valley expansion guide](valley/README.md) to add a light
 trail, reshape the falls or add a decoration. It includes coordinates, copyable examples and the
 commands that verify a change.
@@ -55,7 +65,7 @@ git -C ../sindri-engine checkout "$(cat .sindri-engine)"
 SINDRI="cargo run -q --manifest-path ../sindri-engine/Cargo.toml -p sindri-cli --"
 cargo run -q --manifest-path ../sindri-engine/Cargo.toml -p decay-lsp -- --check .
 $SINDRI project check .
-$SINDRI play run . --steps "wait:0.5 hold:D wait:2 release:D expect:keeper.x>3" --track keeper
+$SINDRI play run . --scene valley.scene --steps "wait:0.5 hold:D wait:2 release:D expect:keeper.x>3" --track keeper
 ```
 
 To open it in the editor, run `cargo editor` in the engine checkout and open
