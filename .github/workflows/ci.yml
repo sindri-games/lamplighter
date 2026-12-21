@@ -24,6 +24,9 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # A push to main deploys, and so does a manual run on main, which redeploys
+  # without a commit. Pull requests and the nightly check never do.
+  DEPLOY: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
   RUSTFLAGS: -D warnings
 
 jobs:
@@ -124,14 +127,14 @@ jobs:
           include-hidden-files: true
           retention-days: 14
       - uses: actions/configure-pages@v5
-        if: github.event_name == 'push'
+        if: env.DEPLOY == 'true'
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name == 'push'
+        if: env.DEPLOY == 'true'
         with:
           path: ${{ runner.temp }}/web
 
   deploy:
-    if: github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: build
     runs-on: ubuntu-latest
     environment:
