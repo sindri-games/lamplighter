@@ -169,3 +169,33 @@ fn spring_keeps_its_water_when_rotated_and_reloaded() {
     }
     assert_eq!(run.tagged("brook").len(), natural);
 }
+
+#[test]
+fn garden_fits_large_pieces_beside_the_cabin_and_keeps_the_door_clear() {
+    let mut run = ProjectRun::open(&project(), [844.0, 390.0]).unwrap();
+    frame(&mut run);
+    for (key, frames) in [(Key::A, 67), (Key::W, 102)] {
+        run.key(key, true);
+        for _ in 0..frames {
+            assert!(run.step(1.0 / 60.0).unwrap().notes().is_empty());
+        }
+        run.key(key, false);
+        frame(&mut run);
+    }
+    // Start at (-7, 6), then try to plant on the doorstep.
+    for key in [Key::B, Key::E, Key::A, Key::A, Key::Enter] {
+        press(&mut run, key);
+    }
+    assert_eq!(run.session.saves().text("home.v1.0", ""), "");
+    for key in [Key::D, Key::D, Key::Enter] {
+        press(&mut run, key);
+    }
+    assert_eq!(run.session.saves().text("home.v1.0", ""), "apple");
+    for _ in 0..5 {
+        press(&mut run, Key::D);
+    }
+    for key in [Key::W, Key::W, Key::Q, Key::Q, Key::Enter] {
+        press(&mut run, key);
+    }
+    assert_eq!(run.session.saves().text("home.v1.1", ""), "spring");
+}

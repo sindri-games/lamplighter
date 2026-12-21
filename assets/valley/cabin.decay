@@ -9,7 +9,7 @@ script Cabin {
 
     fn start() {
         this.keeper = World.find("keeper");
-        this.signal = World.find("bench-spark");
+        this.signal = World.find("window-spark");
         this.boards = World.find("cabin-floor");
         this.fire = World.find("cabin-fire");
     }

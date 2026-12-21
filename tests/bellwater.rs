@@ -149,7 +149,7 @@ fn steer_and_advance_time_with_two_thumbs() {
 }
 
 #[test]
-fn cabin_bench_lights_the_way_home_at_night() {
+fn cabin_window_lights_the_way_home_at_night() {
     let mut run = ProjectRun::open(&project(), [960.0, 540.0]).expect("open valley");
     let keeper = run.entity("keeper").expect("keeper");
     let lamp = run.entity("waylamp-0").expect("bridge lamp");

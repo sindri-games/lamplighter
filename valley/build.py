@@ -16,7 +16,7 @@ PREFIX = "route-"
 # The Keeper's walking limits, declared once as constants in keeper.decay.
 LIMITS = ("VALLEY_WEST", "VALLEY_EAST", "VALLEY_SOUTH", "VALLEY_NORTH",
           "BROOK_SOUTH", "BROOK_NORTH", "WEST_BRIDGE", "EAST_BRIDGE", "DECK_HALF_WIDTH",
-          "SHELF_SOUTH", "SHELF_WEST", "SHELF_EAST", "TERRACE_SOUTH", "TERRACE_EAST")
+          "SHELF_SOUTH", "SHELF_WEST", "SHELF_EAST", "COTTAGE_FRONT", "COTTAGE_EAST")
 
 
 def limits(source=None):
@@ -40,7 +40,7 @@ def walkable(x, y, c):
         return False
     if y > c["SHELF_SOUTH"] and not c["SHELF_WEST"] <= x <= c["SHELF_EAST"]:
         return False
-    return not (y > c["TERRACE_SOUTH"] and x > c["TERRACE_EAST"])
+    return not (y > c["COTTAGE_FRONT"] and x < c["COTTAGE_EAST"])
 
 
 def point(value):

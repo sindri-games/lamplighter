@@ -4,19 +4,19 @@
 const VALLEY_WEST: number = -12.7;
 const VALLEY_EAST: number = 23.45;
 const VALLEY_SOUTH: number = -6.7;
-const VALLEY_NORTH: number = 6.7;
+const VALLEY_NORTH: number = 8.6;
 // The brook runs between these banks. Bridges cross it at these X positions.
 const BROOK_SOUTH: number = -0.15;
 const BROOK_NORTH: number = 3.15;
 const WEST_BRIDGE: number = -9.0;
 const EAST_BRIDGE: number = 20.0;
 const DECK_HALF_WIDTH: number = 0.86;
-// The far bank is a shelf, then a terrace below the cottage.
+// The garden reaches farther north than the cottage door.
 const SHELF_SOUTH: number = 4.8;
 const SHELF_WEST: number = -11.8;
-const SHELF_EAST: number = 0.8;
-const TERRACE_SOUTH: number = 5.8;
-const TERRACE_EAST: number = -4.2;
+const SHELF_EAST: number = 1.8;
+const COTTAGE_FRONT: number = 6.7;
+const COTTAGE_EAST: number = -4.2;
 
 script Keeper {
     var indoors: bool = false;
@@ -92,14 +92,14 @@ script Keeper {
                     }
                 }
                 // The far bank is a narrow shelf below the cottage. Slide
-                // along each terrace instead of climbing through its face.
+                // along the cottage wall to reach the garden on its east side.
                 if y > SHELF_SOUTH && (x < SHELF_WEST || x > SHELF_EAST) {
                     if p.y > SHELF_SOUTH { x = clamp(x, SHELF_WEST, SHELF_EAST); }
                     else { y = SHELF_SOUTH; }
                 }
-                if y > TERRACE_SOUTH && x > TERRACE_EAST {
-                    if p.y > TERRACE_SOUTH { x = TERRACE_EAST; }
-                    else { y = TERRACE_SOUTH; }
+                if y > COTTAGE_FRONT && x < COTTAGE_EAST {
+                    if p.y > COTTAGE_FRONT { x = COTTAGE_EAST; }
+                    else { y = COTTAGE_FRONT; }
                 }
                 if y >= 6.65 && abs(x + 9.0) < 0.9 && dy > 0.0 {
                     this.indoors = true;

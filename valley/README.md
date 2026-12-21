@@ -105,6 +105,8 @@ python3 valley/build.py
 | North path | Y 4 |
 | Willow shrine approach | [20, 4] |
 | Waterfall lamp | [3.5, 4] |
+| Front lawn | X -7 to 1, Y 4 to 6 |
+| Side garden | X -4 to 1, Y 7 to 8 |
 | Cottage door | [-9, 6.65] |
 
 To cross the brook on the way to the south path, use both ends of a bridge as
