@@ -1,0 +1,235 @@
+// Checkpoints 0 arrival, 1 search, 2 expedition, 3 road, 4 home.
+// Older decoration saves already own the restored valley.
+state Arrival {
+    var intro: bool = false;
+    var woods: bool = false;
+    var rebuilt: bool = true;
+    var working: bool = false;
+    var pan: number = 0.0;
+}
+
+script Journey {
+    var keeper: Entity = null;
+    var rowan: Entity = null;
+    var panel: Entity = null;
+    var heading: Entity = null;
+    var detail: Entity = null;
+    var compact: bool = false;
+    var stage: number = 4.0;
+    var met: bool = false;
+    var stone: bool = false;
+    var timber: bool = false;
+    var age: number = 0.0;
+    var work: number = 0.0;
+    var greeting: number = 0.0;
+
+    fn start() {
+        this.keeper = World.find("keeper");
+        this.rowan = World.find("rowan");
+        this.panel = World.find("journal");
+        layout();
+        this.stage = Save.number("bellwater.stage", 4.0);
+        this.met = Save.flag("bellwater.rowan", false);
+        this.stone = Save.flag("bellwater.stone", false);
+        this.timber = Save.flag("bellwater.timber", false);
+        Arrival.woods = Save.flag("bellwater.woods", false);
+        if Arrival.woods { travel(true); }
+        else if this.stage == 0.0 { arrive(-9.0, -6.65); }
+        else if this.stage < 4.0 { arrive(-9.0, -2.4); }
+        refresh();
+    }
+
+    fn arrive(x: number, y: number) {
+        this.keeper.transform.position = Vec3(x, y, 0.035);
+        World.find("Camera").transform.position = Vec3(x, y - 13.8, 13.3);
+        World.find("view-target").transform.position = Vec3(x, y, 0.05);
+    }
+
+    fn travel(outward: bool) {
+        Arrival.woods = outward;
+        Save.set_flag("bellwater.woods", outward);
+        if outward { arrive(-60.0, -3.0); }
+        else { arrive(-9.0, -4.0); }
+    }
+
+    fn refresh() {
+        Arrival.intro = this.stage == 0.0;
+        Arrival.rebuilt = this.stage >= 4.0;
+        let cleared = this.stage >= 3.0;
+        for name in ["trail-450", "trail-451", "trail-452", "willow-turn", "willow-steps"] {
+            World.set_active(World.find(name), cleared);
+        }
+        for weed in World.with_tag("bramble") { World.set_active(weed, !cleared); }
+        World.set_active(World.find("ruin"), !Arrival.rebuilt);
+        World.set_active(World.find("cottage-38"), Arrival.rebuilt);
+        World.set_active(World.find("cabin-smoke"), Arrival.rebuilt);
+        World.set_active(World.find("timber"), !this.timber);
+        World.set_active(World.find("slate-cache"), !this.stone);
+        World.set_active(World.find("repair-beam"), this.stage == 3.0);
+        if this.stage == 3.0 {
+            this.rowan.transform.position = Vec3(-6.6, 6.0, 0.02);
+        } else {
+            this.rowan.transform.position = Vec3(-58.6, 1.0, 0.02);
+        }
+    }
+
+    fn advance() {
+        this.stage += 1.0;
+        Save.set_number("bellwater.stage", this.stage);
+        refresh();
+        Audio.play("audio/light.wav", 0.5);
+    }
+
+    fn layout() {
+        this.compact = Viewport.aspect < 0.84;
+        var prefix = "";
+        if this.compact { prefix = "small-"; }
+        for id in ["heading", "detail", "small-heading", "small-detail"] {
+            World.set_active(World.find(id), false);
+        }
+        this.heading = World.find(prefix + "heading");
+        this.detail = World.find(prefix + "detail");
+    }
+
+    fn show(title: String, line: String) {
+        if this.compact != (Viewport.aspect < 0.84) { layout(); }
+        let visible = title != "" && !Decorating.active;
+        World.set_active(this.panel, visible);
+        World.set_active(this.heading, visible);
+        World.set_active(this.detail, visible);
+        if !visible { return; }
+        let unit = min(1.0, Viewport.aspect);
+        this.panel.transform.scale = Vec3(min(1.7, 1.92 * unit), 0.17, 1.0);
+        var top = 1.0;
+        if Arrival.rebuilt && this.compact && !Arrival.woods { top -= 0.36 * unit; }
+        this.panel.transform.position = Vec3(0.0, top - 0.125, 0.0);
+        this.heading.transform.position = Vec3(0.0, top - 0.092, 0.0);
+        this.detail.transform.position = Vec3(0.0, top - 0.156, 0.0);
+        Ui.set_text(this.heading, title);
+        Ui.set_text(this.detail, line);
+    }
+
+    fn update(dt: number) {
+        let act = !Decorating.active && (Input.Keyboard.just_pressed("Enter") || Ui.is_pressed(this.panel));
+        let p = this.keeper.transform.position;
+        let at_bridge = abs(p.x + 9.0) < 2.3;
+        let ruins = at_bridge && p.y > 4.0;
+        let ready = this.met && this.stone && this.timber;
+        this.age += dt;
+        this.greeting -= dt;
+        if Arrival.intro {
+            Arrival.pan = clamp((this.age - 1.9) * 2.4, 0.0, 7.0);
+            if this.age < 2.6 {
+                show("Bellwater Hollow", "Gran kept a light here for every traveller.");
+            } else if this.age < 5.6 {
+                show("Wick", "She always left one burning for me.");
+            } else {
+                show("Wick", "Even the roof is gone.     ·     Enter or tap");
+            }
+            if act || this.age > 9.0 {
+                this.keeper.transform.position = Vec3(-9.0, -2.4, 0.035);
+                advance();
+            }
+        } else if Arrival.working {
+            // The strike is frame four in a seven-frame, 120 ms cycle.
+            let before = floor((this.work - 0.36) / 0.84);
+            this.work += dt;
+            if floor((this.work - 0.36) / 0.84) > before {
+                Audio.play("audio/build.wav", 0.5);
+            }
+            show("Rowan", "Hold that beam steady, Wick!");
+            if this.work >= 2.55 {
+                Arrival.working = false;
+                Animation.play(this.rowan, "greet");
+                advance();
+                this.greeting = 6.0;
+            }
+        } else if Arrival.woods {
+            let near = abs(p.y - 1.0) < 2.0;
+            if near && abs(p.x + 58.6) < 1.95 {
+                if !this.met {
+                    show("Rowan  ·  Carpenter", "Enter or tap to introduce yourself");
+                    if act {
+                        this.met = true;
+                        Save.set_flag("bellwater.rowan", true);
+                        Audio.play("audio/found.wav", 0.5);
+                    }
+                } else if Arrival.rebuilt {
+                    show("Rowan", "I can see your light from here now.");
+                } else if ready {
+                    show("Rowan", "I'll bring my tools. Head south!");
+                } else {
+                    show("Rowan", "I'll help! Timber left, stone right.");
+                }
+            } else if near && abs(p.x + 65.0) < 2.0 && !this.timber {
+                show("Fallen cedar", "Enter or tap to gather timber");
+                if act {
+                    this.timber = true;
+                    Save.set_flag("bellwater.timber", true);
+                    Audio.play("audio/gather.wav", 0.6);
+                    refresh();
+                }
+            } else if near && abs(p.x + 55.0) < 2.0 && !this.stone {
+                show("Loose slate", "Enter or tap to gather stone");
+                if act {
+                    this.stone = true;
+                    Save.set_flag("bellwater.stone", true);
+                    Audio.play("audio/gather.wav", 0.6);
+                    refresh();
+                }
+            } else if p.y <= -3.65 {
+                show("South pass", "Enter or tap to return to Bellwater");
+                if act { travel(false); }
+            } else if Arrival.rebuilt {
+                show("Alder Wood", "Walk south to return to Bellwater");
+            } else if ready {
+                show("The load is ready", "Walk south to return home");
+            } else if !this.met {
+                show("Alder Wood", "Meet the carpenter in the clearing ahead");
+            } else if !this.timber {
+                show("Alder Wood", "Gather timber by the log on the left");
+            } else {
+                show("Alder Wood", "Gather slate by the stones on the right");
+            }
+        } else if this.stage == 1.0 {
+            if ruins {
+                show("A cracked hearth", "Enter or tap to search the rubble");
+                if act {
+                    advance();
+                    this.greeting = 3.5;
+                }
+            } else {
+                show("Find the old cabin", "Cross the wooden bridge by the bell");
+            }
+        } else if this.stage == 2.0 {
+            if ready && at_bridge && p.y > -2.3 && p.y < 0.1 {
+                show("Lay the slate path", "Enter or tap to clear the brambles");
+                if act { advance(); }
+            } else if ready {
+                show("A way home", "Take slate to the west bridge's south end");
+            } else if at_bridge && p.y < -5.0 {
+                show("Beyond Bellwater", "Enter or tap to travel to Alder Wood");
+                if act { travel(true); }
+            } else if this.greeting > 0.0 {
+                show("A note in the ashes", "Rowan, carpenter. South in Alder Wood.");
+            } else {
+                show("Find a carpenter and supplies", "Go south past the bell bridge to the pass");
+            }
+        } else if this.stage == 3.0 {
+            if ruins {
+                show("Raise the cabin", "Enter or tap to rebuild with Rowan");
+                if act {
+                    Arrival.working = true;
+                    Animation.play(this.rowan, "work");
+                }
+            } else { show("The path is clear", "Cross the bridge and meet Rowan"); }
+        } else if at_bridge && p.y < -5.0 {
+            show("South pass", "Enter or tap to visit Alder Wood");
+            if act { travel(true); }
+        } else if this.greeting > 0.0 {
+            show("Welcome home, Wick", "Walk inside or use the hammer to decorate");
+        } else {
+            show("", "");
+        }
+    }
+}

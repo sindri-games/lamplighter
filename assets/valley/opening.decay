@@ -1,0 +1,113 @@
+// The old wilds title remains available to that campaign.
+script Opening {
+    var saved: bool = false;
+    var page: String = "main";
+    var selected: number = 0.0;
+    var age: number = 0.0;
+    var buttons: List<Entity> = [];
+    var captions: List<Entity> = [];
+    var embers: List<Entity> = [];
+
+    fn start() {
+        this.saved = Save.has("bellwater.stage");
+        for i in 0..48 {
+            if Save.text("home.v1." + i, "") != "" { this.saved = true; }
+        }
+        for i in 0..3 {
+            this.buttons.push(World.find("option" + i));
+            this.captions.push(World.find("caption" + i));
+        }
+        for i in 0..12 { this.embers.push(World.find("ember" + i)); }
+    }
+
+    fn begin() {
+        for i in 0..48 { Save.set_text("home.v1." + i, ""); }
+        Save.set_number("bellwater.stage", 0.0);
+        for key in ["rowan", "timber", "stone", "woods"] {
+            Save.set_flag("bellwater." + key, false);
+        }
+        Audio.play("audio/light.wav", 0.5);
+        Scene.go("valley.scene");
+    }
+
+    fn update(dt: number) {
+        this.age += dt;
+        let aspect = Viewport.aspect;
+        let unit = min(1.0, aspect);
+        let width = min(max(3.55, aspect * 2.0), aspect * 3.02);
+        let portrait = aspect < 1.0;
+        let tall = World.find("tall");
+        World.set_active(tall, portrait);
+        tall.transform.scale = Vec3(2.0 * aspect, 2.0, 1.0);
+        let art = World.find("dusk");
+        World.set_active(art, !portrait);
+        art.transform.scale = Vec3(width, min(2.0, width / 1.777), 1.0);
+        art.transform.position = Vec3(0.0, max(0.0, 1.0 - width / 3.554), 0.0);
+        for i in 0..12 {
+            let t = this.age + i * 9.31;
+            let size = (0.026 + 0.016 * sin(t * 1.7)) * unit;
+            this.embers[i].transform.position = Vec3(aspect * sin(i * 42.3 + 0.07 * sin(t)), -0.42 + 0.38 * sin(t * 0.45), 0.0);
+            this.embers[i].transform.scale = Vec3(size, size, 1.0);
+        }
+        var labels = ["New Game", "How to Play"];
+        var note = "";
+        if this.saved { labels = ["Continue", "New Game", "How to Play"]; }
+        if this.page == "help" {
+            labels = ["Back"];
+            note = "WASD or left thumb to walk.\nEnter or tap a prompt to act.\nB or the hammer opens decor.";
+        }
+        if this.page == "confirm" {
+            labels = ["Keep Save", "Start Over"];
+            note = "Erase the valley and decor?";
+        }
+        let count = labels.length;
+        if Input.Keyboard.just_pressed("ArrowDown") || Input.Keyboard.just_pressed("S") {
+            this.selected = (this.selected + 1.0) % count;
+        }
+        if Input.Keyboard.just_pressed("ArrowUp") || Input.Keyboard.just_pressed("W") {
+            this.selected = (this.selected + count - 1.0) % count;
+        }
+        var choose = Input.Keyboard.just_pressed("Enter");
+        let gap = 0.19 + 0.06 * (1.0 - unit);
+        let top = -0.65 + (count - 1.0) * gap * 0.5 + 0.30 * (1.0 - unit);
+        let message = World.find("note");
+        message.transform.position = Vec3(0.0, top + 0.21, 0.0);
+        let backing = World.find("backing");
+        World.set_active(backing, note != "");
+        backing.transform.position = message.transform.position;
+        backing.transform.scale = Vec3(0.9 * unit + 0.5, 0.217, 1.0);
+        Ui.set_text(message, note);
+        for i in 0..3 {
+            let button = this.buttons[i];
+            let caption = this.captions[i];
+            World.set_active(button, i < count);
+            World.set_active(caption, i < count);
+            if i < count {
+                button.transform.scale = Vec3(min(0.86, 1.56 * unit), 0.15, 1.0);
+                let pos = Vec3(0.0, top - i * gap, 0.0);
+                button.transform.position = pos;
+                caption.transform.position = pos;
+                Ui.set_text(caption, labels[i]);
+                if Ui.is_pressed(button) {
+                    this.selected = i;
+                    choose = true;
+                }
+            }
+        }
+        let focus = World.find("focus");
+        focus.transform.scale = Vec3(min(0.86, 1.56 * unit) + 0.014, 0.164, 1.0);
+        focus.transform.position = this.buttons[this.selected].transform.position;
+        if Input.Keyboard.just_pressed("Escape") {
+            this.page = "main";
+            this.selected = 0.0;
+        } else if choose {
+            let action = labels[this.selected];
+            this.selected = 0.0;
+            this.page = "main";
+            if action == "Continue" { Scene.go("valley.scene"); }
+            if action == "How to Play" { this.page = "help"; }
+            if action == "New Game" && this.saved { this.page = "confirm"; }
+            if action == "Start Over" || (action == "New Game" && !this.saved) { begin(); }
+        }
+    }
+}

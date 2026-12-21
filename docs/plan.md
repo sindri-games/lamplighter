@@ -2,8 +2,25 @@
 
 ## Current opening — Bellwater Hollow
 
-Open this repository in Sindri and press Play. The starting scene is
-`assets/valley.scene`. Walk with WASD, the arrow keys or the left stick.
+The title in `assets/opening.scene` leads to `assets/valley.scene`.
+New Game starts a short walk and camera pan from the southern edge to
+the ruins. Enter or a tap on the caption skips the introduction. Walk
+with WASD, the arrow keys or the left stick.
+
+Search the hearth by the bell and take the south pass to Alder Wood.
+Meet Rowan, the carpenter, and gather cedar and slate on either side
+of the clearing. Return south. Use slate at the south end of the western
+bridge to clear the paths and timber by the bell to rebuild the cabin.
+Rowan returns to the wood once the cabin is up. The hammer unlocks at
+that point. The wood remains accessible through the pass.
+
+`valley/journey.decay` owns the checkpoints and the scenery for each.
+The save stores the stage, current area, friendship and supply flags.
+Continue resumes at an area entrance. Older furniture layouts without a
+stage start restored. New Game asks before replacing an existing layout.
+
+## Exploring Bellwater
+
 Head east past the silkmoth and follow the trail to the waterfall.
 Cross the eastern bridge and approach the hanging star to wake the
 willow shrine. Follow the blue sparks west along the north bank to
@@ -52,7 +69,7 @@ target outdoors and frames the room indoors. The walking clip and footfalls
 share the same speed. Body and lantern lift ease down when movement stops.
 
 Art for this scene lives in `assets/valley/`. The keeper uses front, back and mirrored side clips in `keeper.sheet`. The silkmoth
-uses the lower row of `travellers.sheet`. The cottage, trees and plants use
+has six wing poses in `travellers.sheet`. Rowan waves and works with a hammer in `rowan.sheet`. The cottage, trees and plants use
 `grove.sheet`, `trees.sheet` and `slate.sheet`. The current and shafts of light have their own sprite
 shaders. Keep the valley small while refining the art, animation and
 lighting.

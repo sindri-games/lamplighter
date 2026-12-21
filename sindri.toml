@@ -2,8 +2,9 @@ format_version = 1
 
 [project]
 name = "Lamplighter"
-main_scene = "assets/valley.scene"
+main_scene = "assets/opening.scene"
 scenes = [
+  "assets/valley.scene",
   "assets/title.scene",
   "assets/world.scene",
   "assets/village.scene",

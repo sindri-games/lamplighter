@@ -325,6 +325,10 @@ script Decor {
 
     fn update(dt: number) {
         let unit = min(1.0, Viewport.aspect);
+        if !Arrival.rebuilt || Arrival.woods {
+            World.set_active(this.tools[0], false);
+            return;
+        }
         let toggle = Input.Keyboard.just_pressed("B");
         show(this.tools[0], Viewport.aspect - 0.21 * unit, 1.0 - 0.21 * unit, 0.28 * unit, !Decorating.active);
         if !Decorating.active {

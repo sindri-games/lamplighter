@@ -20,7 +20,7 @@ python3 valley/test_valley.py      # the generators' own tests
 python3 valley/build.py --check    # trails match routes.json
 python3 valley/catalog.py --check  # decor matches catalog.json
 python3 valley/terrain.py --check  # stone models and falls
-cargo test --test bellwater --test decor
+cargo test --test arrival --test bellwater --test decor
 $SINDRI project check .
 ```
 
@@ -29,7 +29,7 @@ $SINDRI project check .
 against the engine. To try the result, play it headless with scripted input:
 
 ```sh
-$SINDRI play run . \
+$SINDRI play run . --scene valley.scene \
   --steps "wait:0.5 hold:D wait:2 release:D expect:keeper.x>3" --track keeper
 ```
 
@@ -98,7 +98,10 @@ python3 valley/build.py
 
 | Place | XY |
 | --- | --- |
-| Start | [-3, -3.2] |
+| Arrival and south pass | [-9, -6.65] |
+| Restored valley start | [-3, -3.2] |
+| Alder Wood entrance | [-60, -3] |
+| Rowan, cedar, slate | [-58.6, 1], [-65, 1], [-55, 1] |
 | South path | Y around -3.5 |
 | West bridge | X -9 from Y -0.15 to 3.15 |
 | East bridge | X 20 from Y -0.15 to 3.15 |

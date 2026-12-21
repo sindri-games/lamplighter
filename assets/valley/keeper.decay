@@ -51,6 +51,12 @@ script Keeper {
             dx = Stick.x;
             dy = -Stick.y;
         }
+        if Arrival.intro {
+            dx = 0.0;
+            dy = 0.0;
+            if this.transform.position.y < -2.4 { dy = 0.42; }
+        }
+        if Arrival.working { dx = 0.0; dy = 0.0; }
         let length = sqrt(dx * dx + dy * dy);
         let moving = !Decorating.active && length > 0.15;
         let was_indoors = this.indoors;
@@ -69,7 +75,10 @@ script Keeper {
             } else if dx < 0.0 {
                 this.facing = -1.0;
             }
-            if this.indoors {
+            if Arrival.woods {
+                x = clamp(x, -67.5, -52.5);
+                y = clamp(y, -4.5, 3.4);
+            } else if this.indoors {
                 x = clamp(x, 92.0, 108.0);
                 y = clamp(y, -5.5, 3.35);
                 if y <= -5.5 && abs(x - 100.0) < 1.45 && dy < 0.0 {
@@ -101,7 +110,7 @@ script Keeper {
                     if p.y > COTTAGE_FRONT { x = COTTAGE_EAST; }
                     else { y = COTTAGE_FRONT; }
                 }
-                if y >= 6.65 && abs(x + 9.0) < 0.9 && dy > 0.0 {
+                if Arrival.rebuilt && y >= 6.65 && abs(x + 9.0) < 0.9 && dy > 0.0 {
                     this.indoors = true;
                     x = 100.0;
                     y = -4.4;
@@ -130,6 +139,8 @@ script Keeper {
             let pan = clamp(1.75 - Viewport.aspect, 0.15, 1.0);
             focus = Vec3(100.0 + (x - 100.0) * pan, -1.1 + y * 0.06, 0.05);
         }
+        if Arrival.woods { focus = Vec3(x, y, 0.05); }
+        if Arrival.intro { focus = Vec3(-9.0, y + Arrival.pan, 0.05); }
         this.target.transform.position = focus;
         if this.indoors != was_indoors {
             this.camera.transform.position = Vec3(focus.x, focus.y - 13.8, 13.3);
@@ -175,7 +186,7 @@ script Keeper {
         this.glow.transform.position = Vec3(lamp_x, lamp_y - 0.07, 0.98 + lift * size + lift * size);
         this.glow.transform.scale = Vec3(size * 0.52, size * 0.52, 1.0);
         this.glow.sprite.tint = Color(1.0, 0.62, 0.1, 0.35 + pulse);
-        if !this.lit && y > 4.25 && abs(x + 10.15) < 1.8 {
+        if !this.lit && !Arrival.woods && y > 4.25 && abs(x + 10.15) < 1.8 {
             this.lit = true;
             let bell = World.find("bell");
             let halo = World.find("bell-glow");
